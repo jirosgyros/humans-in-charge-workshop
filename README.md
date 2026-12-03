@@ -14,6 +14,8 @@ The idea in three moves:
 
 ## The hands-on part
 
+Not sure how to ask your AI assistant for help with a step? The [`prompts/`](prompts/README.md) folder has plain-English examples of what to say for every part, and what to answer when it asks you questions.
+
 Work through these in order. Move on when you are done, not on a clock.
 
 1. **Define good:** write 5 checks for the quoting workflow

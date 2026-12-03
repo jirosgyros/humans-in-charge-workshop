@@ -43,7 +43,7 @@ The `workshop-steps` folder holds the tracing code. Read each file, then copy th
 | `workshop-steps/ai.js` | `src/ai.js` (replace) | The AI step, now recording the messages, reply and token counts |
 | `workshop-steps/server.js` | `server.js` (replace) | The "Prepare quote" request, now one trace with a span per step |
 
-Prefer to work with your AI coding assistant? Paste `prompts/add-tracing.md` instead and review what it changes.
+Prefer to work with your AI coding assistant? Say what you want in plain English: there is an example in [`../prompts/04-add-tracing.md`](../prompts/04-add-tracing.md). The exact step-by-step prompt in `prompts/add-tracing.md` also works. Either way, review what it changes.
 
 Restart the app (`npm start`). The terminal prints a `[trace]` line after each quote: "Sent to ..." or what went wrong. A message about 401 means a key or the region is wrong.
 
