@@ -6,9 +6,17 @@ It already keeps a trace of every run on your computer. In the workshop you conn
 
 ## Step 1: Run it (2 minutes, no account)
 
+Two ways, same agent. The web app is easiest to look at:
+
+```
+node serve.js
+```
+
+Then open http://localhost:3100. Click **Example that passes**, run it, then **Example that fails**, run it. The terminal version is below.
+
 You need Node.js 20 or newer (check with `node --version`). Nothing else to install.
 
-Open a terminal in this `agent` folder:
+In the terminal, from this `agent` folder:
 
 ```
 node run.js
@@ -45,19 +53,19 @@ Keep your keys private. Never paste them into chat, email or a screenshot. `.env
 
 1. Copy `workshop-steps/langfuse.js` into the `src` folder, so you have `src/langfuse.js`.
 2. Open it and read it. It is about 50 lines. It renames our span fields to the names Langfuse reads and sends them with a plain web request. There is no Langfuse library.
-3. Open `run.js`. Add this line at the top with the other imports:
+3. Open `src/publish.js`. It is 6 lines and it decides what happens to a trace when a run ends. Add this line at the top:
 
 ```js
-import {sendToLangfuse} from './src/langfuse.js';
+import {sendToLangfuse} from './langfuse.js';
 ```
 
-4. In `run.js`, find the line that says `WORKSHOP STEP 3` and put this under it:
+4. In the same file, replace the `return 'Saved on this computer only...'` line with:
 
 ```js
-  console.log((await sendToLangfuse(r.trace)).detail);
+  return (await sendToLangfuse(trace)).detail;
 ```
 
-5. Run `node run.js` again. Each run now ends with "Sent to ..." or tells you what went wrong. A message about a 401 means a key or the region is wrong.
+5. Run `node run.js` again, or start the web app (below). Each run now ends with "Sent to ..." or tells you what went wrong. A message about a 401 means a key or the region is wrong.
 
 ### Step 4: Read the traces
 

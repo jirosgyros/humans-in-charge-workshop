@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quote agent</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:16px system-ui,sans-serif;color:#172338;background:#eef3f6}
+header{background:#0f2234;color:#fff;padding:16px 28px;display:flex;justify-content:space-between;align-items:center}
+header b{letter-spacing:.08em;font-size:15px}header span{color:#9fb3c6;font-size:14px}
+main{max-width:1100px;margin:28px auto;padding:0 20px;display:grid;grid-template-columns:1fr 1.1fr;gap:22px}
+@media(max-width:860px){main{grid-template-columns:1fr}}
+.card{background:#fff;border-radius:14px;padding:22px;box-shadow:0 1px 3px rgba(15,34,52,.08)}
+h2{margin:0 0 4px;font-size:20px}.sub{margin:0 0 14px;color:#51627a;font-size:14px}
+textarea{width:100%;height:110px;font:inherit;padding:12px;border:1px solid #c3d2de;border-radius:10px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+button{font:inherit;font-weight:600;border-radius:999px;border:1px solid #0f2234;padding:9px 18px;cursor:pointer;background:#fff;color:#0f2234}
+button.go{background:#0f2234;color:#fff}button:disabled{opacity:.5;cursor:wait}
+.ex{font-size:14px;padding:7px 14px}
+.empty{color:#7a8ba0;padding:40px 0;text-align:center}
+.badge{display:inline-block;padding:4px 14px;border-radius:999px;font-weight:700;font-size:14px}
+.pass{background:#d6f5ee;color:#0a6b58}.fail{background:#fbdcd5;color:#a3321c}
+.steps{margin:16px 0}.step{display:grid;grid-template-columns:150px 1fr 60px;gap:10px;align-items:center;padding:7px 0;font-size:14px;border-top:1px solid #e3eaf0}
+.step .n{font-family:ui-monospace,Consolas,monospace}.step .t{color:#7a8ba0;font-size:12px}
+.bar{height:12px;border-radius:4px;background:#4fdcc4}.bad .bar{background:#e8806a}.bad .n{color:#a3321c}
+.step .ms{text-align:right;color:#51627a}
+.why{margin:8px 0 0;padding:10px 14px;border-radius:10px;background:#fff1e0;color:#7a4a00;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 0}td:last-child{text-align:right}
+.total td{border-top:2px solid #172338;font-weight:700;padding-top:8px}
+.small{font-size:13px;color:#51627a;margin-top:14px}.mono{font-family:ui-monospace,Consolas,monospace}
+.lf{margin-top:12px;padding:10px 14px;border-radius:10px;background:#eef3f6;font-size:14px}
+</style></head><body>
+<header><b>QUOTE AGENT</b><span>Workshop 2 · every run is traced</span></header>
+<main>
+<section class="card">
+<h2>Customer request</h2><p class="sub">Type what a customer wrote, or load an example.</p>
+<textarea id="req" placeholder="Bathroom, 100 sq ft. Remove the old tile and replace the shower plumbing."></textarea>
+<div class="row"><button class="go" id="run">Run the agent</button></div>
+<div class="row"><button class="ex" data-r="Bathroom, 100 sq ft. Remove the old tile and replace the shower plumbing.">Example that passes</button><button class="ex" data-r="Kitchen, 12 x 14 ft. New cabinets. Remove old floor.">Example that fails</button></div>
+<p class="small">The AI here is simulated, so no key is needed. The agent drafts a price. It never sends anything to a customer. A person reviews every draft.</p>
+</section>
+<section class="card" id="out"><div class="empty">Run a request to see what the agent did.</div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e;};
+document.querySelectorAll('.ex').forEach(b=>b.onclick=()=>{$('req').value=b.dataset.r;});
+$('run').onclick=async()=>{
+  const out=$('out'),btn=$('run');btn.disabled=true;btn.textContent='Running...';
+  try{
+    const r=await fetch('/api/quote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({request:$('req').value})});
+    const d=await r.json();if(!r.ok)throw new Error(d.error||'Failed');
+    out.replaceChildren();
+    out.append(el('h2','','Result'));
+    const head=el('p');head.append(el('span','badge '+d.verdict,d.verdict==='pass'?'PASS':'FAIL'),el('span','small','  trace '+d.traceId));out.append(head);
+    for(const w of d.warnings)out.append(el('div','why',w.why));
+    if(d.error)out.append(el('div','why',d.error));
+    const steps=el('div','steps'),max=Math.max(...d.steps.map(s=>s.ms),1);
+    for(const s of d.steps){
+      const row=el('div','step'+(s.level==='ERROR'?' bad':''));
+      const n=el('div','n',s.name);n.append(el('div','t',s.type));
+      const track=el('div');const bar=el('div','bar');bar.style.width=Math.max(s.ms/max*100,3)+'%';track.append(bar);
+      row.append(n,track,el('div','ms',s.ms+' ms'));steps.append(row);
+    }
+    out.append(steps);
+    if(d.draft){
+      out.append(el('h2','','Draft price'));
+      const t=el('table');
+      for(const l of d.draft.lines){const tr=el('tr');tr.append(el('td','',l.label),el('td','','$'+l.amount.toLocaleString()));t.append(tr);}
+      const tr=el('tr','total');tr.append(el('td','','Total'),el('td','','$'+d.draft.total.toLocaleString()));t.append(tr);out.append(t);
+      out.append(el('p','small',d.draft.status));
+    }
+    out.append(el('div','lf',d.where));
+  }catch(e){out.replaceChildren(el('div','why',e.message));}
+  btn.disabled=false;btn.textContent='Run the agent';
+};
+</script></body></html>
