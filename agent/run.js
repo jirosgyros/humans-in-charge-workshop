@@ -1,14 +1,13 @@
-// Run the quote agent.
-//   node run.js            runs the two demo requests: one that passes and one that fails
+// Run the quote agent from the terminal.
+//   node run.js            runs the two demo requests
 //   node run.js "text"     runs your own request
 import './src/env.js';
 import {runQuoteAgent} from './src/agent.js';
-import {traceDir} from './src/tracing.js';
 import {publish} from './src/publish.js';
 
 export const DEMO = [
-  {label: 'pass', request: 'Bathroom, 100 sq ft. Remove the old tile and replace the shower plumbing.'},
-  {label: 'fail', request: 'Kitchen, 12 x 14 ft. New cabinets. Remove old floor.'}
+  {label: 'demo-1', request: 'Bathroom, 100 sq ft. Remove the old tile and replace the shower plumbing.'},
+  {label: 'demo-2', request: 'Kitchen, 12 x 14 ft. New cabinets. Remove old floor.'}
 ];
 
 const arg = process.argv.slice(2).join(' ').trim();
@@ -16,16 +15,11 @@ const cases = arg ? [{label: 'custom', request: arg}] : DEMO;
 const session = 'workshop-' + new Date().toISOString().slice(0, 16);
 
 for (const c of cases) {
-  console.log('\n' + '='.repeat(72) + '\nREQUEST: ' + c.request);
+  console.log('\nREQUEST: ' + c.request);
   const r = await runQuoteAgent(c.request, {label: c.label, sessionId: session});
-  console.log('\n' + r.trace.waterfall());
-  if (r.draft) console.log(`\nDraft price: $${r.draft.total.toLocaleString()} (${r.draft.status})`);
-  if (r.verdict === 'pass') console.log('RESULT: PASS. Request and scope agree. A person still reviews before anything is sent.');
-  else {
-    console.log('RESULT: FAIL.');
-    for (const w of r.warnings) console.log('  - ' + w.why);
-    if (r.error) console.log('  - ' + r.error);
-  }
-  console.log(await publish(r.trace));
+  if (r.draft) {
+    for (const l of r.draft.lines) console.log('  ' + l.label.padEnd(44) + '$' + l.amount.toLocaleString());
+    console.log('  ' + 'TOTAL'.padEnd(44) + '$' + r.draft.total.toLocaleString() + '\n  ' + r.draft.status);
+  } else console.log('  Could not draft a quote. A person should handle this request.');
+  await publish(r.trace);
 }
-console.log('\nTraces are saved in: ' + traceDir());

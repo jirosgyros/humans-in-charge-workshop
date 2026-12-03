@@ -28,16 +28,16 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 0}td:las
 .small{font-size:13px;color:#51627a;margin-top:14px}.mono{font-family:ui-monospace,Consolas,monospace}
 .lf{margin-top:12px;padding:10px 14px;border-radius:10px;background:#eef3f6;font-size:14px}
 </style></head><body>
-<header><b>QUOTE AGENT</b><span>Workshop 2 · every run is traced</span></header>
+<header><b>QUOTE AGENT</b><span>Workshop 2</span></header>
 <main>
 <section class="card">
 <h2>Customer request</h2><p class="sub">Type what a customer wrote, or load an example.</p>
 <textarea id="req" placeholder="Bathroom, 100 sq ft. Remove the old tile and replace the shower plumbing."></textarea>
 <div class="row"><button class="go" id="run">Run the agent</button></div>
-<div class="row"><button class="ex" data-r="Bathroom, 100 sq ft. Remove the old tile and replace the shower plumbing.">Example that passes</button><button class="ex" data-r="Kitchen, 12 x 14 ft. New cabinets. Remove old floor.">Example that fails</button></div>
+<div class="row"><button class="ex" data-r="Bathroom, 100 sq ft. Remove the old tile and replace the shower plumbing.">Example 1</button><button class="ex" data-r="Kitchen, 12 x 14 ft. New cabinets. Remove old floor.">Example 2</button></div>
 <p class="small">The AI here is simulated, so no key is needed. The agent drafts a price. It never sends anything to a customer. A person reviews every draft.</p>
 </section>
-<section class="card" id="out"><div class="empty">Run a request to see what the agent did.</div></section>
+<section class="card" id="out"><div class="empty">Run a request to see the draft quote.</div></section>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -49,26 +49,13 @@ $('run').onclick=async()=>{
     const r=await fetch('/api/quote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({request:$('req').value})});
     const d=await r.json();if(!r.ok)throw new Error(d.error||'Failed');
     out.replaceChildren();
-    out.append(el('h2','','Result'));
-    const head=el('p');head.append(el('span','badge '+d.verdict,d.verdict==='pass'?'PASS':'FAIL'),el('span','small','  trace '+d.traceId));out.append(head);
-    for(const w of d.warnings)out.append(el('div','why',w.why));
-    if(d.error)out.append(el('div','why',d.error));
-    const steps=el('div','steps'),max=Math.max(...d.steps.map(s=>s.ms),1);
-    for(const s of d.steps){
-      const row=el('div','step'+(s.level==='ERROR'?' bad':''));
-      const n=el('div','n',s.name);n.append(el('div','t',s.type));
-      const track=el('div');const bar=el('div','bar');bar.style.width=Math.max(s.ms/max*100,3)+'%';track.append(bar);
-      row.append(n,track,el('div','ms',s.ms+' ms'));steps.append(row);
-    }
-    out.append(steps);
+    out.append(el('h2','','Draft quote'));
     if(d.draft){
-      out.append(el('h2','','Draft price'));
       const t=el('table');
       for(const l of d.draft.lines){const tr=el('tr');tr.append(el('td','',l.label),el('td','','$'+l.amount.toLocaleString()));t.append(tr);}
       const tr=el('tr','total');tr.append(el('td','','Total'),el('td','','$'+d.draft.total.toLocaleString()));t.append(tr);out.append(t);
       out.append(el('p','small',d.draft.status));
-    }
-    out.append(el('div','lf',d.where));
+    }else out.append(el('div','why','Could not draft a quote. A person should handle this request.'));
   }catch(e){out.replaceChildren(el('div','why',e.message));}
   btn.disabled=false;btn.textContent='Run the agent';
 };

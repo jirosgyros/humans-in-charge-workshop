@@ -6,32 +6,17 @@ It already keeps a trace of every run on your computer. In the workshop you conn
 
 ## Step 1: Run it (2 minutes, no account)
 
-Two ways, same agent. The web app is easiest to look at:
+You need Node.js 20 or newer (check with `node --version`). Nothing else to install.
 
 ```
 node serve.js
 ```
 
-Then open http://localhost:3100. Click **Example that passes**, run it, then **Example that fails**, run it. The terminal version is below.
+Open http://localhost:3100. Click **Example 1**, run it, then **Example 2**, run it. Each gives you a draft price. (Prefer the terminal? `node run.js` runs both.)
 
-You need Node.js 20 or newer (check with `node --version`). Nothing else to install.
+Look at the two quotes. Both look fine. One of them is wrong, and nothing on this screen tells you which. That is the problem tracing solves. The AI here is simulated, so you need no key. It is deliberately imperfect, like a real one.
 
-In the terminal, from this `agent` folder:
-
-```
-node run.js
-```
-
-It runs two requests and prints a trace for each:
-
-| Request | Result | Why |
-|---|---|---|
-| Bathroom, 100 sq ft. Remove the old tile and replace the shower plumbing. | PASS | The scope matches what the customer asked for |
-| Kitchen, 12 x 14 ft. New cabinets. Remove old floor. | FAIL | The customer asked to remove the old floor. The AI's scope says no demolition. A price still came out, and it looks fine |
-
-The model is simulated, so you need no key. It is deliberately imperfect, like a real one. The FAIL is the lesson: the format check passed, the price looked normal, and only the trace and the scope check show the problem.
-
-Try your own: `node run.js "Bathroom, 60 sq ft. Replace the vanity and tile."` (the simulated model invents plumbing work for a vanity. Does the check catch it?)
+Try your own request too, for example: "Bathroom, 60 sq ft. Replace the vanity and tile."
 
 ## Connect Langfuse (about 15 minutes)
 
@@ -59,17 +44,17 @@ Keep your keys private. Never paste them into chat, email or a screenshot. `.env
 import {sendToLangfuse} from './langfuse.js';
 ```
 
-4. In the same file, replace the `return 'Saved on this computer only...'` line with:
+4. In the same file, under the line that says `WORKSHOP STEP 3`, add:
 
 ```js
-  return (await sendToLangfuse(trace)).detail;
+  console.log((await sendToLangfuse(trace)).detail);
 ```
 
-5. Run `node run.js` again, or start the web app (below). Each run now ends with "Sent to ..." or tells you what went wrong. A message about a 401 means a key or the region is wrong.
+5. Restart `node serve.js` and run both examples again. The terminal where it runs now prints "Sent to ..." for each run, or tells you what went wrong. A message about a 401 means a key or the region is wrong.
 
 ### Step 4: Read the traces
 
-In Langfuse open **Tracing**. You will see two traces named `quote-request`. Click each.
+In Langfuse open **Tracing**. You will see two traces named `quote-request`. Click each. One passed. One failed, and this is the first place you can tell.
 
 - **model.generate** is a generation. Open it: the system message, the user message, the reply, the model name and the token counts.
 - **calculate_estimate** is a tool call. Plain code, so the price is the same every time.
@@ -84,7 +69,7 @@ In Langfuse open **Tracing**. You will see two traces named `quote-request`. Cli
 
 ## How the tracing works
 
-It is in `src/tracing.js` and `src/agent.js`. Each step is wrapped in `trace.step(name, type, input, fn)`, which records when it started and stopped, what went in, and what came out. At the end the trace is saved to `traces/` and printed as a waterfall. Your connector adds one more thing: sending it to Langfuse over its OpenTelemetry endpoint.
+It is in `src/tracing.js` and `src/agent.js`. Each step is wrapped in `trace.step(name, type, input, fn)`, which records when it started and stopped, what went in, and what came out. At the end the trace is kept in `traces/`. Your connector adds one more thing: sending it to Langfuse over its OpenTelemetry endpoint.
 
 ## Using a real model (optional)
 

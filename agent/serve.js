@@ -6,7 +6,6 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {runQuoteAgent} from './src/agent.js';
 import {publish} from './src/publish.js';
-import {modelInfo} from './src/model.js';
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
 const port = Number(process.env.PORT || 3100);
@@ -21,13 +20,9 @@ http.createServer(async (req, res) => {
       if (!request) return send(res, 400, {error: 'Type a customer request first.'});
       if (request.length > 3000) return send(res, 400, {error: 'Keep the request under 3000 characters.'});
       const r = await runQuoteAgent(request, {label: 'web', sessionId: 'web-' + new Date().toISOString().slice(0, 10)});
-      const where = await publish(r.trace);
-      return send(res, 200, {
-        verdict: r.verdict, warnings: r.warnings, error: r.error, scope: r.scope, model: modelInfo().model,
-        draft: r.draft && {lines: r.draft.lines, total: r.draft.total, status: r.draft.status},
-        traceId: r.trace.traceId, where,
-        steps: r.trace.spans.slice(1).map(s => ({name: s.name, type: s.type, ms: Number((s.end - s.start) / 1000000n), level: s.level, message: s.message}))
-      });
+      await publish(r.trace);
+      // The app shows the quote only. What the agent did along the way is in the trace.
+      return send(res, 200, {draft: r.draft && {lines: r.draft.lines, total: r.draft.total, status: r.draft.status}});
     }
     send(res, 404, {error: 'Not found'});
   } catch (e) { send(res, 500, {error: e.message}); }
