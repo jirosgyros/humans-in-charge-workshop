@@ -12,16 +12,16 @@ The idea in three moves:
 2. **Test it on real work**, including the cases where it should say "I don't know".
 3. **Keep a record** (a trace) of what it did, so a person can check it later.
 
-## The 45 minutes
+## The hands-on part
 
-| Time | Part | You do |
-|---|---|---|
-| 0 to 10 | A. Define good | Write 5 checks for the quoting workflow |
-| 10 to 25 | B. Test it | Run 6 requests through your chat AI and score them |
-| 25 to 35 | C. Read a trace | Find where each sample trace went wrong |
-| 35 to 45 | D. Your tool | Fill the scorecard for one AI tool from your own business |
+Work through these in order. Move on when you are done, not on a clock.
 
-### A. Define good (10 min)
+1. **Define good:** write 5 checks for the quoting workflow
+2. **Test it:** run 6 requests through your chat AI and score them
+3. **Read a trace:** find where each sample trace went wrong
+4. **Your tool:** fill the scorecard for one AI tool from your own business
+
+### 1. Define good
 
 Open `SCORECARD.md`. Fill in the **Checks** column for the quoting workflow before you test anything. Start from these and edit them in your own words:
 
@@ -31,7 +31,7 @@ Open `SCORECARD.md`. Fill in the **Checks** column for the quoting workflow befo
 4. Discounts above the limit need a manager.
 5. A person reviews before anything reaches a customer, and we can see who.
 
-### B. Test it (15 min)
+### 2. Test it
 
 Use the prompt in `interpret-prompt.md` and the 6 requests in `test-requests.txt`. For each one, write down in the **Evidence** column what you pasted in, what came back, and pass or fail against your checks. Keep your own mini trace:
 
@@ -41,13 +41,13 @@ time | what I pasted | what the AI said | what I did next | pass/fail
 
 You are the trace for your chat AI. That is the point: if you cannot reconstruct what happened, you cannot check it.
 
-### C. Read a trace (10 min)
+### 3. Read a trace
 
 `sample-traces.jsonl` holds 8 traces from the finished quoting app. The model replies in them are **simulated** for practice, with fictional customers. Double-click `trace-viewer.html` to open it in your browser, choose the file, and click a trace to open it.
 
 For each trace answer: what did the AI say, what did the system do with it, and where did a person step in? Two or three of them contain a mistake that the final price would hide. Find them. Your assistant can help if you paste the JSON and ask: "Compare what the AI returned with what was priced. Where do they differ?"
 
-### D. Your tool (10 min)
+### 4. Your tool
 
 Pick one AI tool or workflow your team uses (a chat assistant, a meeting summarizer, an email drafter, a lead scorer). On a fresh copy of `SCORECARD.md`, fill in:
 
