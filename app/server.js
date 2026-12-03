@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {calculateEstimate} from './src/pricing.js';
-import {interpretNotes, describeModel} from './src/ai.js';
+import {interpretNotes, runQuoteAgent, describeModel} from './src/ai.js';
 import {defaultRateCard, POLICY} from './src/rate-card.js';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
@@ -21,13 +21,9 @@ http.createServer(async (req, res) => {
       return send(200, {result: await interpretNotes(body.notes)});
     }
     if (req.url === '/api/prepare' && req.method === 'POST') {
-      // One request does the whole job: read the request, check it has what it needs, price it.
+      // One request does the whole job: the AI works in turns and calls tools, plain code prices it.
       const body = await readJson(req);
-      const scope = await interpretNotes(body.notes);
-      const missing = [];
-      if (!scope.project) missing.push('Project type');
-      if (!scope.area) missing.push('Project area');
-      const quote = missing.length ? null : calculateEstimate({project: scope.project, area: scope.area, demolition: scope.demolition === true, plumbing: scope.plumbing === true, electrical: scope.electrical === true, ...(body.rateCard ? {rateCard: body.rateCard} : {})});
+      const {scope, missing, quote} = await runQuoteAgent(body.notes, {rateCard: body.rateCard});
       return send(200, {result: {scope, missing, quote}});
     }
     if (req.url === '/api/estimate' && req.method === 'POST') {

@@ -5,7 +5,7 @@
 export function langfuseConfig() {
   const pk = process.env.LANGFUSE_PUBLIC_KEY, sk = process.env.LANGFUSE_SECRET_KEY;
   if (!pk || !sk) return null;
-  const host = (process.env.LANGFUSE_HOST || 'https://cloud.langfuse.com').replace(/\/+$/, '');
+  const host = (process.env.LANGFUSE_HOST || process.env.LANGFUSE_BASE_URL || 'https://cloud.langfuse.com').replace(/\/+$/, '');
   return {host, url: host + '/api/public/otel/v1/traces', auth: 'Basic ' + Buffer.from(pk + ':' + sk).toString('base64')};
 }
 
@@ -25,10 +25,14 @@ export function toOtlp(trace) {
     if (s.model) a['langfuse.observation.model.name'] = s.model;
     if (s.usage) a['langfuse.observation.usage_details'] = JSON.stringify(s.usage);
     if (s.message) a['langfuse.observation.status_message'] = s.message;
+    // The session and tags go on EVERY step, not just the first. Langfuse finds a session's steps by their own session id,
+    // so a step without it is missing from the Sessions view tree.
+    a['langfuse.trace.tags'] = trace.tags;
+    if (trace.sessionId) a['langfuse.session.id'] = trace.sessionId;
     if (!s.parentId) {
       a['langfuse.trace.name'] = trace.name;
-      a['langfuse.trace.tags'] = trace.tags;
-      if (trace.sessionId) a['langfuse.session.id'] = trace.sessionId;
+      if (trace.traceInput) a['langfuse.trace.input'] = trace.traceInput;
+      if (trace.traceOutput) a['langfuse.trace.output'] = trace.traceOutput;
     }
     return {
       traceId: trace.traceId, spanId: s.spanId, ...(s.parentId ? {parentSpanId: s.parentId} : {}),
@@ -51,7 +55,7 @@ export async function sendToLangfuse(trace, cfg = langfuseConfig()) {
       signal: AbortSignal.timeout(15000)
     });
     if (!res.ok) {
-      const hint = res.status === 401 ? ' Check the two keys in .env, and that LANGFUSE_HOST matches the region you signed up in.' : '';
+      const hint = res.status === 401 ? ' Check the two keys in .env, and that LANGFUSE_HOST (or LANGFUSE_BASE_URL) matches the region you signed up in.' : '';
       return {sent: false, detail: `Langfuse answered HTTP ${res.status}.${hint}`};
     }
     return {sent: true, detail: `Sent to ${cfg.host}. Open Tracing in Langfuse.`};

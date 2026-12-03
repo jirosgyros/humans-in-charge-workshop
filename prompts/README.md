@@ -28,7 +28,7 @@ Three habits make these work:
 | Can I install a library for it? | No. Keep it simple, no new packages. |
 | Can traces include customer details? | Fake customers only, so the customer's request can go in the trace. Keys and secrets never do. |
 | How much did the AI use (tokens)? | The simulated AI doesn't report it, so an estimate is fine as long as it's labeled an estimate. |
-| Should the four steps sit under a parent step? | No. One trace, four steps. |
+| Should the steps sit under a parent step? | Yes, one overall step for the quote request, with every step below it. One trace per quote, and each quote in its own session. |
 | What if Langfuse is unreachable? | The quote must still work. Print one short line in the terminal and carry on. |
 | Should I fix the quote problem now? | Not yet. First show me where it went wrong. |
 

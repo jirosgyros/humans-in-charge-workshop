@@ -1,11 +1,13 @@
 import './src/env.js';
 import http from 'node:http';
+import {randomBytes} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {calculateEstimate} from './src/pricing.js';
-import {interpretNotes, describeModel} from './src/ai.js';
+import {interpretNotes, runQuoteAgent, describeModel} from './src/ai.js';
 import {Trace} from './src/tracing.js';
+
 import {sendToLangfuse} from './src/langfuse.js';
 import {defaultRateCard, POLICY} from './src/rate-card.js';
 
@@ -19,28 +21,24 @@ http.createServer(async (req, res) => {
   const send = (status, data) => { res.writeHead(status, {'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store'}); res.end(JSON.stringify(data)); };
   try {
     if (req.url === '/api/prepare' && req.method === 'POST') {
-      // One request does the whole job. Each step is recorded on a trace, which is sent to Langfuse at the end.
+      // One request does the whole job: the AI works in turns and calls tools, plain code prices, a person reviews.
+      // Every step is recorded on one trace, which is sent to Langfuse at the end. Each quote request is its own session.
       const body = await readJson(req);
-      const trace = new Trace('quote-request', {input: {notes: body.notes}, tags: ['workshop2']});
+      const trace = new Trace('quote-request', {input: [{role: 'user', content: body.notes}], sessionId: body.sessionId || 'quote-' + randomBytes(4).toString('hex'), tags: ['workshop2', describeModel().simulated ? 'simulated' : describeModel().provider]});
       try {
-        const scope = await interpretNotes(body.notes, trace);
-        const missing = await trace.step('check_inputs', 'guardrail', {project: scope.project, area: scope.area}, async s => {
-          const m = [];
-          if (!scope.project) m.push('Project type');
-          if (!scope.area) m.push('Project area');
-          trace.output(s, {missing: m});
-          if (m.length) { trace.set(s, 'level', 'WARNING'); trace.set(s, 'message', 'Not ready to quote. Missing: ' + m.join(', ')); }
-          return m;
+        const {scope, missing, quote, messages} = await runQuoteAgent(body.notes, {rateCard: body.rateCard, trace});
+        // The app never approves or sends anything. This step records that a person is next.
+        await trace.step('human_review', 'guardrail', {ready_to_price: !missing.length, total: quote?.total ?? null}, async s => {
+          trace.output(s, {status: quote ? 'PRELIMINARY: a person must review before anything reaches the customer' : 'NOT READY: ask the customer for the missing information', approved: false, sent_to_customer: false});
         });
-        const quote = missing.length ? null : await trace.step('calculate_estimate', 'tool', {project: scope.project, area: scope.area, demolition: scope.demolition === true, plumbing: scope.plumbing === true, electrical: scope.electrical === true}, async s => {
-          const q = calculateEstimate({project: scope.project, area: scope.area, demolition: scope.demolition === true, plumbing: scope.plumbing === true, electrical: scope.electrical === true, ...(body.rateCard ? {rateCard: body.rateCard} : {})});
-          trace.output(s, {total: q.total, lines: q.lines.map(l => l.label)});
-          return q;
-        });
-        trace.output(trace.root, {scope, missing, total: quote?.total ?? null});
+        // The root step carries the conversation, so the trace list and Sessions view read as a chat: the customer's message in, the AI's turns and tool calls out.
+        trace.output(trace.root, messages.slice(2));
+        trace.io([{role: 'user', content: body.notes}], messages.slice(2));
         send(200, {result: {scope, missing, quote}});
       } catch (e) {
         trace.fail(trace.root, e.message);
+        trace.output(trace.root, [{role: 'assistant', content: 'Error: ' + e.message}]);
+        trace.io([{role: 'user', content: body.notes}], [{role: 'assistant', content: 'Error: ' + e.message}]);
         throw e;
       } finally {
         trace.finish();

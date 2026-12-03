@@ -42,6 +42,8 @@ export class Trace {
     }
   }
   output(s, value) { s.output = json(clean(value)); }
+  // What the whole trace shows in Langfuse's trace list and Sessions view: the request in, the conversation out.
+  io(input, output) { this.traceInput = json(clean(input)); this.traceOutput = json(clean(output)); }
   set(s, key, value) { s[key] = value; }
   fail(s, message) { s.level = 'ERROR'; s.message = String(message).slice(0, 500); }
   end(s) { if (!s.end) s.end = nowNs() > s.start ? nowNs() : s.start + 1000000n; }

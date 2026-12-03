@@ -40,7 +40,7 @@ The `workshop-steps` folder holds the tracing code. Read each file, then copy th
 |---|---|---|
 | `workshop-steps/tracing.js` | `src/tracing.js` | Records each step: when it ran, what went in, what came out |
 | `workshop-steps/langfuse.js` | `src/langfuse.js` | Sends the finished trace to Langfuse (about 50 lines, no library) |
-| `workshop-steps/ai.js` | `src/ai.js` (replace) | The AI step, now recording the messages, reply and token counts |
+| `workshop-steps/ai.js` | `src/ai.js` (replace) | The AI step, now recording every turn and every tool call |
 | `workshop-steps/server.js` | `server.js` (replace) | The "Prepare quote" request, now one trace with a span per step |
 
 Prefer to work with your AI coding assistant? Say what you want in plain English: there is an example in [`../prompts/04-add-tracing.md`](../prompts/04-add-tracing.md). The exact step-by-step prompt in `prompts/add-tracing.md` also works. Either way, review what it changes.
@@ -51,10 +51,12 @@ Restart the app (`npm start`). The terminal prints a `[trace]` line after each q
 
 Run the three requests again. In Langfuse open **Tracing** and click each trace.
 
-- **model.generate** is the AI call. Open it: the system message, the customer's message, the AI's reply, the model, the tokens.
-- **validate_format** checks the reply is the right shape.
-- **check_inputs** checks the quote has what it needs.
-- **calculate_estimate** is plain code that prices it.
+- **model.generate** is one turn of the AI. There are usually three: it asks for the price sheet, asks for an estimate, then writes a note. Open one: the messages it was given (system, user, and what came back from tools), the assistant's reply, the model and the tokens. A reply can be a request to call tools.
+- **validate_format** checks the AI's reply is something the app can act on: a tool call or a final note.
+- **tool: get_rate_sheet** is the AI asking for the price sheet. Open it to see every rate that came back.
+- **validate_tool_args** checks the AI's arguments before anything is priced.
+- **tool: calculate_estimate** is plain code pricing the quote with the arguments **the AI chose**. The input is the AI's decision (project, area, and which extras it said yes or no to). The output is the lines and the total.
+- **human_review** records that a person has to review the quote. Nothing is approved or sent automatically.
 
 Questions for each trace:
 1. What did the customer ask for?
@@ -80,7 +82,7 @@ Then open both traces in Langfuse side by side. What changed in the AI's reply? 
 
 | Piece | Where |
 |---|---|
-| AI interpretation (OpenAI, Anthropic, Gemini, or simulated) | `src/ai.js` |
+| The AI: works in turns and calls tools (simulated, your own Claude session, OpenAI, Anthropic or Gemini) | `src/ai.js` |
 | Pricing | `src/pricing.js`, `src/rate-card.js` |
 | Pricing sheet upload (CSV) | `public/rate-card-csv.js`, template in `data/` |
 | The page | `public/` |
@@ -90,7 +92,7 @@ Then open both traces in Langfuse side by side. What changed in the AI's reply? 
 
 ## Use a real model (optional)
 
-Copy `.env.example` to `.env`, uncomment one provider and add its key. Keys stay on the server. API usage may cost extra, and a chat subscription does not always include API access. The simulated AI is in `src/simulated-model.js` and is not part of the lesson.
+Copy `.env.example` to `.env`, uncomment one provider and add its key. Or set `AI_PROVIDER=claude` to use your own signed-in Claude Code session: a real model with real token counts and no API credits (the `claude` command must be installed). A real model may get the kitchen-floor request right on its own, so the planted mistake belongs to the simulated AI. Keys stay on the server. API usage may cost extra, and a chat subscription does not always include API access. The simulated AI is in `src/simulated-model.js` and is not part of the lesson.
 
 ## Honest limits
 
