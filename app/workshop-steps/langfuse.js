@@ -1,4 +1,4 @@
-// WORKSHOP STEP 2: copy this file into the src folder (src/langfuse.js).
+// Copy this file into the src folder (src/langfuse.js).
 // It turns a trace into OpenTelemetry (OTLP/HTTP, JSON) and sends it to Langfuse.
 // Read it: it is the whole "integration". There is no Langfuse library.
 

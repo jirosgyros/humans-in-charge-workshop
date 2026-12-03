@@ -1,0 +1,20 @@
+// The simulated AI used when no API key is set. It is NOT part of the lesson, so you can skip this file.
+// Like a real model, it follows the instructions it is given, and like a real model it is imperfect:
+// with the starting instructions it does not treat removing a floor as "demolition", and it invents
+// plumbing when a request mentions a vanity.
+export function simulatedModel(notes, systemPrompt) {
+  const direct = notes.match(/(\d+(?:\.\d+)?)\s*(?:sq|square)/i);
+  const dims = notes.match(/(\d+)\s*(?:x|×|by)\s*(\d+)/i);
+  const area = direct ? Number(direct[1]) : dims ? Number(dims[1]) * Number(dims[2]) : null;
+  const project = /kitchen/i.test(notes) ? 'kitchen' : /bath/i.test(notes) ? 'bathroom' : null;
+  const asked = /(remov|tear out|demol|haul)/i.test(notes);
+  const knowsFloors = /(floor|tile|cabinet|fixture)[^.\n]*\bdemolition\b|\bdemolition\b[^.\n]*(floor|tile|cabinet|fixture)/i.test(systemPrompt);
+  const demolition = asked ? (/floor/i.test(notes) && !knowsFloors ? false : true) : null;
+  const no = word => notes.split(/[.\n]/).some(s => /\b(?:no|without|skip)\b/i.test(s) && s.toLowerCase().includes(word));
+  const plumbing = no('plumb') ? false : /plumb|shower|sink|vanity/i.test(notes) ? true : null;
+  const electrical = no('electric') ? false : /electric|wiring|outlet/i.test(notes) ? true : null;
+  const missingInformation = [];
+  if (!area) missingInformation.push('Room area is missing');
+  if (!project) missingInformation.push('Project type is missing');
+  return new Promise(resolve => setTimeout(() => resolve(JSON.stringify({project, area, demolition, plumbing, electrical, missingInformation})), 450 + Math.random() * 250));
+}

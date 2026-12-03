@@ -18,7 +18,7 @@ Work through these in order. Move on when you are done, not on a clock.
 
 1. **Define good:** write 5 checks for the quoting workflow
 2. **Test it:** run 6 requests through your chat AI and score them
-3. **Run the agent and trace it:** run a finished agent, watch one request pass and one fail, and read both traces in Langfuse
+3. **Trace the quoting app:** add tracing to the finished Workshop 1 app, send it to Langfuse, find a mistake the screen hides, and fix it
 4. **Your tool:** fill the scorecard for one AI tool from your own business
 
 ### 1. Define good
@@ -41,9 +41,9 @@ what I pasted | what the AI said | what I did next | pass/fail | who checked
 
 You are the trace for your chat AI. That is the point: if you cannot reconstruct what happened, you cannot check it.
 
-### 3. Run the agent and trace it
+### 3. Trace the quoting app
 
-Open the `agent` folder and follow `agent/README.md`. In short: `node run.js` runs a finished quote agent on two requests, one that passes and one that fails. Then you connect it to Langfuse yourself (free account, about 15 minutes) and read the same two traces as a clickable timeline.
+Open the `app` folder and follow `app/README.md`. It is the finished renovation quoting app from Workshop 1. You run it, try three requests, connect it to Langfuse (a free tool that shows every step the app took), then find the one quote that is wrong and fix it. About 45 minutes.
 
 No Node or no Langfuse account? Use the backup below.
 

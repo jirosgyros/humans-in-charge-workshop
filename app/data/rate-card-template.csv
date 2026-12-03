@@ -1,0 +1,6 @@
+key,label,unit,rate
+bathroom,Bathroom renovation,sqft,175
+kitchen,Kitchen renovation,sqft,155
+demolition,Demolition and disposal,fixed,1200
+plumbing,Plumbing relocation,fixed,2500
+electrical,Electrical allowance,fixed,950

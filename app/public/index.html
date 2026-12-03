@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quote Desk · Cedar &amp; Stone Renovations</title><link rel="stylesheet" href="/styles.css"></head>
+<body>
+<header class="top">
+  <div class="brand"><span class="mark">C&amp;S</span><div><b>Cedar &amp; Stone</b><span>Quote Desk</span></div></div>
+  <div class="pills"><span class="pill" id="aiPill">AI: checking...</span><span class="pill soft">Training prototype · not a construction bid</span></div>
+</header>
+<main>
+  <section class="intro"><h1>From customer request to draft quote.</h1><p>Paste what the customer wrote, let the AI suggest the scope, check it, price it from your rate sheet. A person always reviews before anything goes out.</p></section>
+  <div class="grid">
+    <div class="col">
+      <section class="card" aria-labelledby="h1">
+        <div class="head"><span class="num">1</span><div><h2 id="h1">Customer request</h2><p>What the customer asked for</p></div></div>
+        <div class="seg" role="tablist"><button id="customerTab" class="on" type="button">Customer form</button><button id="employeeTab" type="button">Employee notes</button></div>
+        <label for="name">Customer name</label><input id="name" value="River City Homeowners" maxlength="100">
+        <label for="notes">Project description</label>
+        <textarea id="notes" rows="5" maxlength="5000">I'd like to remodel a 100 square foot bathroom, remove the old tub and tile, and move the plumbing for a walk-in shower.</textarea>
+        <div class="chips" id="examples" aria-label="Example requests"></div>
+        <button id="interpret" class="btn primary" type="button">Prepare quote</button>
+        <div id="aiStatus" class="msg" aria-live="polite">The AI reads the request, fills in the scope, prices it, and checks it has what it needs.</div>
+      </section>
+      <section class="card" aria-labelledby="h3">
+        <div class="head"><span class="num">3</span><div><h2 id="h3">Pricing sheet</h2><p id="sheetName">Using the sample rate sheet</p></div></div>
+        <table class="rates" id="rates"></table>
+        <div class="row"><label class="btn ghost file">Upload your sheet (CSV)<input id="rateCardFile" type="file" accept=".csv,text/csv"></label><a class="link" href="/rate-card-template.csv">Download the template</a></div>
+        <div id="ratesStatus" class="msg">Fictional sample rates. Replace them with your own non-sensitive sheet.</div>
+      </section>
+    </div>
+    <div class="col">
+      <section class="card" aria-labelledby="h2">
+        <div class="head"><span class="num">2</span><div><h2 id="h2">Scope</h2><p>Change anything the AI got wrong. The quote updates itself.</p></div></div>
+        <div class="two"><div><label for="project">Project</label><select id="project"><option value="">Choose project type</option><option value="bathroom">Bathroom renovation</option><option value="kitchen">Kitchen renovation</option></select></div><div><label for="area">Area (sq ft)</label><input id="area" type="number" min="1" max="2000"></div></div>
+        <div class="toggles"><label><input id="demolition" type="checkbox"><span>Demolition</span></label><label><input id="plumbing" type="checkbox"><span>Plumbing</span></label><label><input id="electrical" type="checkbox"><span>Electrical</span></label></div>
+        <div id="estimateStatus" class="msg" aria-live="polite"></div>
+      </section>
+      <section class="card paper" aria-labelledby="h4">
+        <div class="head"><span class="num">4</span><div><h2 id="h4">Draft quote</h2><p>Preliminary. Not sent to anyone.</p></div></div>
+        <div id="quote"><p class="empty">Prepare a quote to see it here.</p></div>
+      </section>
+    </div>
+  </div>
+</main>
+<footer>Training only · Fictional company and rates · Pricing needs verification, a site visit and contractor approval</footer>
+<script src="/app.js" type="module"></script>
+</body></html>
