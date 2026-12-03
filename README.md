@@ -1,6 +1,6 @@
 # Workshop 2: Humans in charge
 
-Prove your AI works before you rely on it. Nothing to install and no API key. You need a web browser and any AI chat you already use (Claude, ChatGPT, Gemini, Copilot).
+Prove your AI works before you rely on it. You need a web browser, any AI chat you already use (Claude, ChatGPT, Gemini, Copilot), and for part 3 Node.js 20 or newer (`node --version`) and a free Langfuse account. No AI API key is needed.
 
 **Get the files:** on this page choose **Code, Download ZIP**, unzip it, and open the folder. Or clone it: `git clone https://github.com/jirosgyros/humans-in-charge-workshop.git`. Only download from the github.com/jirosgyros/humans-in-charge-workshop page.
 
@@ -18,7 +18,7 @@ Work through these in order. Move on when you are done, not on a clock.
 
 1. **Define good:** write 5 checks for the quoting workflow
 2. **Test it:** run 6 requests through your chat AI and score them
-3. **Read a trace:** check each sample trace and find the ones whose final price hides a mistake
+3. **Run the agent and trace it:** run a finished agent, watch one request pass and one fail, and read both traces in Langfuse
 4. **Your tool:** fill the scorecard for one AI tool from your own business
 
 ### 1. Define good
@@ -41,7 +41,13 @@ what I pasted | what the AI said | what I did next | pass/fail | who checked
 
 You are the trace for your chat AI. That is the point: if you cannot reconstruct what happened, you cannot check it.
 
-### 3. Read a trace
+### 3. Run the agent and trace it
+
+Open the `agent` folder and follow `agent/README.md`. In short: `node run.js` runs a finished quote agent on two requests, one that passes and one that fails. Add your free Langfuse keys and the same two traces show up as a clickable timeline.
+
+No Node or no Langfuse account? Use the backup below.
+
+#### Backup: read sample traces
 
 `sample-traces.jsonl` holds 8 traces from the finished quoting app. The model replies in them are **simulated** for practice, with fictional customers. Double-click `trace-viewer.html` to open it in your browser, choose the file, and click a trace to open it. A trace marked "ok" only means nothing crashed. It does not mean the answer was right.
 

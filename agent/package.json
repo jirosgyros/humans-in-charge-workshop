@@ -1,0 +1,8 @@
+{
+  "name": "quote-agent",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {"demo": "node run.js", "test": "node --test tests/*.test.js"},
+  "engines": {"node": ">=20"}
+}
