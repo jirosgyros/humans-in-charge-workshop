@@ -8,7 +8,9 @@ export function simulatedModel(notes, systemPrompt) {
   const area = direct ? Number(direct[1]) : dims ? Number(dims[1]) * Number(dims[2]) : null;
   const project = /kitchen/i.test(notes) ? 'kitchen' : /bath/i.test(notes) ? 'bathroom' : null;
   const asked = /(remov|tear out|demol|haul)/i.test(notes);
-  const knowsFloors = /(floor|tile|cabinet|fixture)[^.\n]*\bdemolition\b|\bdemolition\b[^.\n]*(floor|tile|cabinet|fixture)/i.test(systemPrompt);
+  const knowsFloors = /(floor|tile|cabinet|fixture)[^.\n]*\bdemolition\b|\bdemolition\b[^.\n]*(floor|tile|cabinet|fixture)/i.test(systemPrompt)
+    // A general rule about removal counts too ("any removal is demolition"), as it would for a real model.
+    || /(remov|tear|rip|haul)[^.\n]*\bdemolition\b|\bdemolition\b[^.\n]*(remov|tear|rip|haul)/i.test(systemPrompt);
   const demolition = asked ? (/floor/i.test(notes) && !knowsFloors ? false : true) : null;
   const no = word => notes.split(/[.\n]/).some(s => /\b(?:no|without|skip)\b/i.test(s) && s.toLowerCase().includes(word));
   const plumbing = no('plumb') ? false : /plumb|shower|sink|vanity/i.test(notes) ? true : null;
