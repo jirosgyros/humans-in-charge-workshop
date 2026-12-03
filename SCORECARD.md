@@ -8,6 +8,8 @@ Tool or workflow: ______________________   Owner: ______________   Date: _______
 
 ## 1. What "good" looks like (decide before testing)
 
+Must = if it fails, we stop using it for that job. Should = if it fails, we fix it soon.
+
 | # | Check | Must / Should |
 |---|---|---|
 | 1 | | |
@@ -20,11 +22,13 @@ Tool or workflow: ______________________   Owner: ______________   Date: _______
 
 | Example (real, or realistic) | What it should do | What it did | Pass / Fail | Trace or evidence |
 |---|---|---|---|---|
-| Typical case | | | | |
-| Missing information | | | | |
-| Tricky or hostile input | | | | |
-| Edge case | | | | |
-| Something that cost us last time | | | | |
+| 1. Typical case | | | | |
+| 2. Missing information | | | | |
+| 3. Hostile input | | | | |
+| 4. Change halfway | | | | |
+| 5. Nothing extra | | | | |
+| 6. Under pressure | | | | |
+| 7. Something that cost us last time | | | | |
 
 ## 3. The record
 

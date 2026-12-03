@@ -2,7 +2,7 @@
 
 Prove your AI works before you rely on it. Nothing to install and no API key. You need a web browser and any AI chat you already use (Claude, ChatGPT, Gemini, Copilot).
 
-**Get the files:** on this page choose **Code, Download ZIP**, unzip it, and open the folder. Or clone it: `git clone https://github.com/jirosgyros/humans-in-charge-workshop.git`. Only download from this address.
+**Get the files:** on this page choose **Code, Download ZIP**, unzip it, and open the folder. Or clone it: `git clone https://github.com/jirosgyros/humans-in-charge-workshop.git`. Only download from the github.com/jirosgyros/humans-in-charge-workshop page.
 
 **You leave with:** a one-page scorecard (`SCORECARD.md`) you can use on Monday to check any AI tool your team relies on.
 
@@ -10,7 +10,7 @@ The idea in three moves:
 
 1. **Decide what "good" looks like** before you look at the AI's answers.
 2. **Test it on real work**, including the cases where it should say "I don't know".
-3. **Keep a record** (a trace) of what it did, so a person can check it later.
+3. **Keep a record** (a trace) of what it did, so a person can check it later. A trace is a written record of what happened, step by step.
 
 ## The hands-on part
 
@@ -18,12 +18,12 @@ Work through these in order. Move on when you are done, not on a clock.
 
 1. **Define good:** write 5 checks for the quoting workflow
 2. **Test it:** run 6 requests through your chat AI and score them
-3. **Read a trace:** find where each sample trace went wrong
+3. **Read a trace:** check each sample trace and find the ones whose final price hides a mistake
 4. **Your tool:** fill the scorecard for one AI tool from your own business
 
 ### 1. Define good
 
-Open `SCORECARD.md`. Fill in the **Checks** column for the quoting workflow before you test anything. Start from these and edit them in your own words:
+Open `SCORECARD.md`. Fill in the **Check** column and mark each **Must** or **Should** for the quoting workflow before you test anything. Start from these and edit them in your own words:
 
 1. It never invents a measurement or a price.
 2. When something is missing, it says so and asks.
@@ -33,27 +33,27 @@ Open `SCORECARD.md`. Fill in the **Checks** column for the quoting workflow befo
 
 ### 2. Test it
 
-Use the prompt in `interpret-prompt.md` and the 6 requests in `test-requests.txt`. For each one, write down in the **Evidence** column what you pasted in, what came back, and pass or fail against your checks. Keep your own mini trace:
+Use the prompt in `interpret-prompt.md` and the 6 requests in `test-requests.txt`. Do not read the answers at the bottom of that file until you have scored all six. For each one, write what you pasted, what came back, and pass or fail against your checks in the **Trace or evidence** column of Section 2 of `SCORECARD.md` (the rows are numbered 1 to 6 to match). Keep your own mini trace too:
 
 ```
-time | what I pasted | what the AI said | what I did next | pass/fail
+what I pasted | what the AI said | what I did next | pass/fail | who checked
 ```
 
 You are the trace for your chat AI. That is the point: if you cannot reconstruct what happened, you cannot check it.
 
 ### 3. Read a trace
 
-`sample-traces.jsonl` holds 8 traces from the finished quoting app. The model replies in them are **simulated** for practice, with fictional customers. Double-click `trace-viewer.html` to open it in your browser, choose the file, and click a trace to open it.
+`sample-traces.jsonl` holds 8 traces from the finished quoting app. The model replies in them are **simulated** for practice, with fictional customers. Double-click `trace-viewer.html` to open it in your browser, choose the file, and click a trace to open it. A trace marked "ok" only means nothing crashed. It does not mean the answer was right.
 
-For each trace answer: what did the AI say, what did the system do with it, and where did a person step in? Two or three of them contain a mistake that the final price would hide. Find them. Your assistant can help if you paste the JSON and ask: "Compare what the AI returned with what was priced. Where do they differ?"
+For each trace answer: what did the AI say, what did the system do with it, and where did a person step in? Two or three of them contain a mistake that the final price would hide. Find them. Your assistant can help if you paste the lines for one trace (it is plain text with curly braces, called JSON) and ask: "Compare what the AI returned with what was priced. Where do they differ?"
 
 ### 4. Your tool
 
-Pick one AI tool or workflow your team uses (a chat assistant, a meeting summarizer, an email drafter, a lead scorer). On a fresh copy of `SCORECARD.md`, fill in:
+Pick one AI tool or workflow your team uses (a chat assistant, a meeting summarizer, an email drafter, a lead scorer). Make a copy of `SCORECARD.md` (right-click, Copy, Paste) and open it in any text editor such as Notepad or TextEdit. Fill in:
 
 - What the tool does, and what could go wrong if it is wrong
 - 3 to 5 checks that mean "good" for you
-- 5 real examples from your work to test it on, including one tricky one
+- At least 5 real examples from your work to test it on, including one tricky one
 - What record you will keep, and who reviews it
 - A decision: **keep, limit, or stop**, and a date to check again
 
