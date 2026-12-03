@@ -43,7 +43,7 @@ You are the trace for your chat AI. That is the point: if you cannot reconstruct
 
 ### 3. Run the agent and trace it
 
-Open the `agent` folder and follow `agent/README.md`. In short: `node run.js` runs a finished quote agent on two requests, one that passes and one that fails. Add your free Langfuse keys and the same two traces show up as a clickable timeline.
+Open the `agent` folder and follow `agent/README.md`. In short: `node run.js` runs a finished quote agent on two requests, one that passes and one that fails. Then you connect it to Langfuse yourself (free account, about 15 minutes) and read the same two traces as a clickable timeline.
 
 No Node or no Langfuse account? Use the backup below.
 

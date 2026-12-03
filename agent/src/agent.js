@@ -21,15 +21,14 @@ function validate(r) {
 
 export async function runQuoteAgent(request, {label = 'quote', sessionId} = {}) {
   const trace = new Trace('quote-request', {input: {request}, sessionId, tags: ['workshop2', label]});
-  const {provider, model} = modelInfo();
+  const {model} = modelInfo();
   let verdict = 'pass', warnings = [], draft = null, scope = null, error = null;
   try {
-    // 1. The model call. Langfuse shows this as a "generation" with the messages, model and tokens.
+    // 1. The model call. Record the model name and token counts so the trace shows what it cost.
     const raw = await trace.step('model.generate', 'generation', [{role: 'system', content: SYSTEM_PROMPT}, {role: 'user', content: request}], async s => {
       const out = await callModel(request);
-      trace.set(s, 'langfuse.observation.model.name', model);
-      trace.set(s, 'langfuse.observation.usage_details', JSON.stringify({input: out.inputTokens ?? 0, output: out.outputTokens ?? 0}));
-      trace.set(s, 'langfuse.observation.metadata.provider', provider);
+      trace.set(s, 'model', model);
+      trace.set(s, 'usage', {input: out.inputTokens ?? 0, output: out.outputTokens ?? 0});
       trace.output(s, out.text);
       return out.text;
     });

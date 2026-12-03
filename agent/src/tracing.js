@@ -1,7 +1,7 @@
 // Tracing for the quote agent. No packages needed.
-// Every step the agent takes becomes a "span" (a timed record with an input and an output).
-// Spans are saved to a local file, printed as a waterfall, and, if you add Langfuse keys,
-// sent to Langfuse over its OpenTelemetry (OTLP/HTTP, JSON) endpoint.
+// Every step the agent takes becomes a "span": a timed record with an input and an output.
+// Spans are saved to a local file and printed as a waterfall in the terminal.
+// Nothing here talks to Langfuse yet. You add that in the workshop (see README, "Connect Langfuse").
 import {randomBytes} from 'node:crypto';
 import {appendFile, mkdir} from 'node:fs/promises';
 import path from 'node:path';
@@ -21,20 +21,6 @@ export function clean(obj) {
   return JSON.parse(JSON.stringify(obj ?? {}, (k, v) => (SECRET.test(k) ? '[removed]' : scrub(k, v))));
 }
 
-function attr(key, value) {
-  if (Array.isArray(value)) return {key, value: {arrayValue: {values: value.map(x => ({stringValue: String(x)}))}}};
-  if (typeof value === 'boolean') return {key, value: {boolValue: value}};
-  if (typeof value === 'number') return Number.isInteger(value) ? {key, value: {intValue: String(value)}} : {key, value: {doubleValue: value}};
-  return {key, value: {stringValue: String(value)}};
-}
-
-export function langfuseConfig() {
-  const pk = process.env.LANGFUSE_PUBLIC_KEY, sk = process.env.LANGFUSE_SECRET_KEY;
-  if (!pk || !sk) return null;
-  const host = (process.env.LANGFUSE_HOST || 'https://cloud.langfuse.com').replace(/\/+$/, '');
-  return {host, url: host + '/api/public/otel/v1/traces', auth: 'Basic ' + Buffer.from(pk + ':' + sk).toString('base64')};
-}
-
 export class Trace {
   constructor(name, {input, sessionId, tags = []} = {}) {
     this.name = name;
@@ -45,8 +31,8 @@ export class Trace {
     this.root = this._make(name, null, 'agent', {input});
   }
   _make(name, parent, type, {input} = {}) {
-    const s = {name, type, spanId: hex(8), parentId: parent ? parent.spanId : null, start: nowNs(), end: null, attrs: {}, level: 'DEFAULT', message: ''};
-    if (input !== undefined) s.attrs['langfuse.observation.input'] = json(clean(input));
+    const s = {name, type, spanId: hex(8), parentId: parent ? parent.spanId : null, start: nowNs(), end: null, input: null, output: null, model: null, usage: null, level: 'DEFAULT', message: ''};
+    if (input !== undefined) s.input = json(clean(input));
     this.spans.push(s);
     return s;
   }
@@ -62,8 +48,8 @@ export class Trace {
       this.end(s);
     }
   }
-  output(s, value) { s.attrs['langfuse.observation.output'] = json(clean(value)); }
-  set(s, key, value) { s.attrs[key] = value; }
+  output(s, value) { s.output = json(clean(value)); }
+  set(s, key, value) { s[key] = value; }
   fail(s, message) { s.level = 'ERROR'; s.message = String(message).slice(0, 500); }
   end(s) { if (!s.end) s.end = nowNs() > s.start ? nowNs() : s.start + 1000000n; }
 
@@ -73,53 +59,15 @@ export class Trace {
     return this;
   }
 
-  toOtlp() {
-    const spans = this.spans.map(s => {
-      const a = {...s.attrs, 'langfuse.observation.type': s.type, 'langfuse.observation.level': s.level, 'langfuse.environment': 'workshop'};
-      if (s.message) a['langfuse.observation.status_message'] = s.message;
-      if (!s.parentId) {
-        a['langfuse.trace.name'] = this.name;
-        a['langfuse.trace.tags'] = this.tags;
-        if (this.sessionId) a['langfuse.session.id'] = this.sessionId;
-      }
-      return {
-        traceId: this.traceId, spanId: s.spanId, ...(s.parentId ? {parentSpanId: s.parentId} : {}),
-        name: s.name, kind: 1, startTimeUnixNano: String(s.start), endTimeUnixNano: String(s.end ?? nowNs()),
-        attributes: Object.entries(a).map(([k, v]) => attr(k, v)),
-        status: s.level === 'ERROR' ? {code: 2, message: s.message} : {code: 1}
-      };
-    });
-    return {resourceSpans: [{resource: {attributes: [attr('service.name', 'quote-agent')]}, scopeSpans: [{scope: {name: 'workshop2-quote-agent'}, spans}]}]};
-  }
-
   // Save to a local file. Always runs, so you have a record even with no Langfuse account.
   async saveLocal() {
     await mkdir(traceDir(), {recursive: true});
     const lines = this.spans.map(s => JSON.stringify({
       traceId: this.traceId, spanId: s.spanId, parentId: s.parentId, name: s.name, type: s.type, level: s.level, message: s.message,
-      startMs: Number(s.start / 1000000n), durationMs: Number(((s.end ?? s.start) - s.start) / 1000000n), ...clean(s.attrs)
+      startMs: Number(s.start / 1000000n), durationMs: Number(((s.end ?? s.start) - s.start) / 1000000n),
+      input: s.input, output: s.output, model: s.model, usage: s.usage
     }));
     await appendFile(path.join(traceDir(), new Date().toISOString().slice(0, 10) + '.jsonl'), lines.join('\n') + '\n', 'utf8');
-  }
-
-  // Send to Langfuse. Returns {sent, detail}. Never throws, so a Langfuse problem cannot break the agent.
-  async sendToLangfuse(cfg = langfuseConfig()) {
-    if (!cfg) return {sent: false, detail: 'No Langfuse keys set, so this trace stayed on your computer.'};
-    try {
-      const res = await fetch(cfg.url, {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json', Authorization: cfg.auth, 'x-langfuse-ingestion-version': '4'},
-        body: JSON.stringify(this.toOtlp()),
-        signal: AbortSignal.timeout(15000)
-      });
-      if (!res.ok) {
-        const hint = res.status === 401 ? ' Check LANGFUSE_PUBLIC_KEY and LANGFUSE_SECRET_KEY, and that LANGFUSE_HOST matches your region.' : '';
-        return {sent: false, detail: `Langfuse answered HTTP ${res.status}.${hint}`};
-      }
-      return {sent: true, detail: `Sent to ${cfg.host}`};
-    } catch (e) {
-      return {sent: false, detail: 'Could not reach Langfuse: ' + e.message};
-    }
   }
 
   // A text waterfall for the terminal, so you can see the trace with no account at all.
